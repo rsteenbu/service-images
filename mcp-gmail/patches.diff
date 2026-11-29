@@ -1,0 +1,27 @@
+diff --git a/src/auth.ts b/src/auth.ts
+index 869eb59..5b2198a 100644
+--- a/src/auth.ts
++++ b/src/auth.ts
+@@ -169,11 +169,9 @@ export const removeAccount = async (email: string): Promise<void> => {
+   store.delete(bearerKey(target));
+ };
+
+-// Full mailbox (needed for messages.delete / batchDelete / insert / import) plus settings.
++// Narrowed to gmail.modify only — Phase 3 self-hosted-ai bars send, permanent delete, and settings changes.
+ export const SCOPES = [
+-  "https://mail.google.com/",
+-  "https://www.googleapis.com/auth/gmail.settings.basic",
+-  "https://www.googleapis.com/auth/gmail.settings.sharing",
++  "https://www.googleapis.com/auth/gmail.modify",
+ ];
+
+ const AUTH_TIMEOUT_MS = 5 * 60_000;
+@@ -381,7 +379,7 @@ export const authorize = async ({
+   profileTimeoutMs = PROFILE_TIMEOUT_MS,
+ }: AuthorizeOptions = {}): Promise<{ email: string; token: string }> => {
+   const server = createServer();
+-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
++  await new Promise<void>((resolve) => server.listen(Number(process.env.GMAIL_MCP_AUTH_PORT ?? 0), "127.0.0.1", resolve));
+   const { port } = server.address() as { port: number };
+   const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
+   const client = await createClient(redirectUri);

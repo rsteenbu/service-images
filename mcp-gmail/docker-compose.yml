@@ -1,0 +1,22 @@
+services:
+  gmail-mcp:
+    build: .
+    image: local/gmail-mcp:04a384f   # pinned to quinnjr SHA 04a384f + local patches
+    container_name: gmail-mcp         # explicit — Steps 3-4 reference this name
+    restart: always
+    ports:
+      - "127.0.0.1:3016:3016"         # nginx-only; never LAN-visible
+    environment:
+      GMAIL_MCP_HOST: "0.0.0.0"
+      GMAIL_MCP_PORT: "3016"
+      GMAIL_MCP_KEYRING: "file"       # explicit; no OS keyring in the container
+      GMAIL_MCP_CREDENTIALS: "/data/credentials.json"
+      GMAIL_MCP_ACCOUNTS_DIR: "/data/accounts"
+    volumes:
+      - ./credentials.json:/data/credentials.json:ro
+      - ./accounts:/data/accounts
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "mcp-gmail"
