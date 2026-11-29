@@ -21,7 +21,7 @@ services:
     logging:
       driver: syslog
       options:
-        syslog-address: "tcp://n100d:1514"
+        syslog-address: "tcp://192.168.1.12:1514"
         syslog-format: "rfc5424"
         tag: "dnsmasq"
     volumes:
@@ -43,6 +43,6 @@ services:
     logging:
       driver: syslog
       options:
-        syslog-address: "tcp://n100d:1514"
+        syslog-address: "tcp://192.168.1.12:1514"
         syslog-format: "rfc5424"
         tag: "autoheal"
