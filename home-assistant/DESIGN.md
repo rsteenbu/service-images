@@ -2,14 +2,34 @@
 
 Status: **not started**. Captured 2026-11-29 to preserve context.
 
-Trigger: picked up a couple of ESPHome WiFi smart plugs. Want HA + ESPHome
-dashboard running on n100d in the usual docker-compose style.
+Trigger: picked up a couple of WiFi smart plugs. Want HA + ESPHome dashboard
+running on n100d in the usual docker-compose style.
 
 ## Goal
 
 Run Home Assistant (Container) and the ESPHome dashboard on n100d, control
-ESPHome smart plugs that live on the IoT WiFi (VLAN 30), without flattening
-the VLAN segmentation.
+WiFi smart plugs that live on the IoT WiFi (VLAN 30), without flattening the
+VLAN segmentation.
+
+## Device inventory
+
+1. **Athom US V2 Plug** — preflashed with ESPHome. Talks to HA via
+   ESPHome's **native API** on **TCP 6053**. Managed from the ESPHome
+   dashboard (OTA updates, YAML config edits).
+2. **Shelly Smart Plug US Gen 4** — runs stock Shelly OS (not ESPHome).
+   Gen 4 is RPC-based (HTTP + WebSocket on **TCP 80**). HA talks to it via
+   the built-in **Shelly** integration, which handles Gen 2+ RPC devices
+   natively. Shelly also supports MQTT as an alternative transport.
+
+Both are WiFi-only, both go on VLAN 30. They use two different HA
+integrations but both are built in — no HACS/custom components needed.
+
+### Re-flash the Shelly with ESPHome?
+
+Technically possible (ESP32-based), but loses the power-monitoring
+calibration that Shelly ships with and the Shelly cloud/BLE features.
+Not worth it unless we're consolidating everything onto one protocol.
+Default: keep stock firmware.
 
 ## Network architecture — the key decision
 
@@ -53,15 +73,18 @@ reservation, or an mDNS reflector on the router).
 
 **Decision**: go with **Option A** when we start.
 
-## Native API vs MQTT
+## Transport: native integrations vs MQTT
 
-For two plugs, **native API** wins:
-  - One firewall hole, HA ↔ device direct.
-  - No extra broker to run.
+For this small device count, **use each device's native HA integration**:
+  - Athom plug → ESPHome native API (TCP 6053).
+  - Shelly plug → Shelly RPC (TCP 80).
+  - No broker to run; two integrations but both are built in.
 
-Revisit MQTT (add a `mosquitto/` compose dir) only if we want non-HA
-consumers to subscribe to device state, or if device count grows past the
-point where native-API connection management is a pain.
+Revisit **MQTT** (add a `mosquitto/` compose dir) only if:
+  - We want non-HA consumers subscribing to device state, OR
+  - Device count grows to the point where a broker simplifies things, OR
+  - We want a single transport across ESPHome + Shelly (both support
+    publishing to MQTT).
 
 ## Compose service shape (sketch)
 
@@ -128,36 +151,58 @@ In `dnsmasq/`:
 Commit + sync to rpi-dns01. Plugs will need to be flashed with ESPHome
 configs that join the IoT SSID (whichever CAPsMAN SSID maps to VLAN 30).
 
-## Firewall rule (Mikrotik)
+## Firewall rules (Mikrotik)
 
-On `mikro-router`, add to the forward chain:
+On `mikro-router`, add to the forward chain. Two ports needed:
+  - **6053/tcp** — ESPHome native API (Athom plug).
+  - **80/tcp** — Shelly RPC, and also ESPHome dashboard OTA / web UI.
 
 ```
 /ip firewall filter
 add chain=forward action=accept \
     src-address=<n100d IP on VLAN 10> \
     dst-address=<VLAN 30 subnet> \
-    protocol=tcp dst-port=6053 \
-    comment="HA → ESPHome native API"
+    protocol=tcp dst-port=6053,80 \
+    comment="HA → smart plugs (ESPHome API + Shelly RPC)"
 ```
 
 Place above the existing VLAN 10 → VLAN 30 block rule. Verify rule order
-after adding. Note: the plug-to-HA return traffic should be covered by
+after adding. Note: plug-to-HA return traffic should be covered by
 existing established/related rules — confirm when implementing.
 
-## ESPHome firmware workflow
+## Device provisioning workflow
 
-  - Flash plugs via USB-serial once (initial provisioning).
-  - After that, OTA via the ESPHome dashboard (which needs to reach the
-    plug on port 6053 and ~80 — same firewall rule covers it).
-  - Store each plug's `.yaml` under `HomeAssistant/esphome/` — commit it
-    to the repo (no secrets; use `!secret` for the WiFi password and keep
-    `secrets.yaml` out of git).
+### Athom plug (ESPHome)
+
+  - Comes preflashed with Athom's stock ESPHome firmware. First connect
+    via the AP it broadcasts on power-up (or follow Athom's docs) to join
+    the IoT SSID.
+  - Pull its stock YAML via the ESPHome dashboard "Adopt" flow, then move
+    the config under `home-assistant/esphome/` and commit.
+  - After that, OTA via the ESPHome dashboard.
+  - Use `!secret wifi_password` etc.; keep `secrets.yaml` out of git.
+
+### Shelly plug (stock firmware)
+
+  - Power up, join its default AP (`ShellyPlusPlugUS-<mac>` or similar),
+    configure WiFi to the IoT SSID via the local web UI.
+  - Set a device password (Shelly RPC supports digest auth — HA's Shelly
+    integration will prompt for it).
+  - Disable Shelly Cloud if we want to keep the device off the internet
+    (optional; firewall on VLAN 30 would block it outbound anyway if
+    egress is restricted — check IoT VLAN egress policy when setting up).
+  - No repo-side config file — Shelly settings live on the device.
+    Document any non-default settings in this directory as a plain
+    `shelly-notes.md` when we build this out.
 
 ## Open questions for future-me
 
   - Which SSID / CAPsMAN config actually maps to VLAN 30? Confirm before
-    flashing plugs.
+    joining plugs.
+  - IoT VLAN egress policy — do we currently block VLAN 30 → internet?
+    Affects whether we need to actively disable Shelly Cloud, and whether
+    Athom/Shelly OTA update checks can reach their vendors (not needed if
+    we only OTA locally).
   - Do we want the ESPHome dashboard exposed externally via Authelia, or
     internal-only? (Default: internal-only.)
   - Is there a Zigbee/Z-Wave future? If yes, decide now whether to buy a
