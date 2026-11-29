@@ -1,0 +1,19 @@
+services:
+  home-assistant:
+    image: homeassistant/home-assistant:stable
+    container_name: home-assistant
+    restart: always
+    # Default bridge network — no `network_mode: host`, per DESIGN.md Option A
+    # (devices added by IP, no local-net auto-discovery). 127.0.0.1-only bind
+    # keeps HA off the LAN until the nginx vhost is wired in the next slice.
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      TZ: "America/New_York"
+    volumes:
+      - ./config:/config
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "home-assistant"
