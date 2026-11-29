@@ -17,3 +17,11 @@ services:
       options:
         syslog-address: "udp://n100d:514"
         tag: "home-assistant"
+
+# Pin the bridge subnet so HA's `trusted_proxies` can name the gateway (.1)
+# explicitly and stay valid across container recreates.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.25.0.0/24

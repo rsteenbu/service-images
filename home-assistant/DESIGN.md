@@ -1,6 +1,9 @@
 # Home Assistant on n100d — design notes
 
-Status: **not started**. Captured 2026-11-29 to preserve context.
+Status: **HA core deployed** (2026-11-29) — compose project up, nginx vhost
+live at `https://ha.steenburg.net/`, split-DNS wired, onboarding works.
+Still deferred: ESPHome dashboard, VLAN-30 firewall rule, Prometheus scrape,
+Grafana dashboard, Homebridge → HA migration.
 
 Trigger: picked up a couple of WiFi smart plugs. Want HA + ESPHome dashboard
 running on n100d in the usual docker-compose style.
@@ -88,7 +91,7 @@ Revisit **MQTT** (add a `mosquitto/` compose dir) only if:
 
 ## Compose service shape (sketch)
 
-Directory: `HomeAssistant/` (this one).
+Directory: `home-assistant/` (this one).
 
 Planned files:
   - `docker-compose.yml` — HA + optional ESPHome dashboard
@@ -107,17 +110,49 @@ Container-level considerations:
 
 ## Auth / external access
 
-Follow the Grafana / Mainsail pattern:
-  - New nginx vhost in `nginx/sites-enabled/` for `ha.steenburg.net`
-    (or `home-assistant.steenburg.net`).
-  - Internal clients (192.168.0.0/16) bypass Authelia via the existing
-    snippet.
-  - External clients hit Authelia one_factor.
-  - In HA's `configuration.yaml` `http:` block, set:
-    - `use_x_forwarded_for: true`
-    - `trusted_proxies:` with the nginx container's IP
-  - Split-DNS: add A record for `ha.steenburg.net` → `192.168.1.12` in
-    `dnsmasq/` and sync to rpi-dns01.
+**Implemented: LAN-only** (diverged from the initial "Authelia for external"
+plan). HA controls the whole house — treating it like homebridge/ntop is
+safer than exposing it through Authelia, and HA's own auth with MFA is
+strong enough for internal clients. If remote access ever becomes a need,
+revisit via VPN or Nabu Casa rather than opening the nginx vhost to the
+public internet.
+
+Shape (in-tree):
+  - `nginx/sites-enabled/ha` — `server_name ha.steenburg.net`, `allow
+    192.168.0.0/16; deny all;` at server scope, no Authelia snippet.
+  - WebSocket proxying on (`Upgrade` / `Connection: Upgrade`) — the HA UI,
+    companion app, and live-log streams all need it.
+  - `client_max_body_size 100M` for backups / media uploads.
+  - HA's bridge subnet pinned to `172.25.0.0/24` in `docker-compose.yml`
+    so the proxy-source address (gateway `.1`) is stable across container
+    recreates.
+  - HA sees proxied requests from `172.25.0.1`; that IP + `127.0.0.1` +
+    `::1` are the `trusted_proxies`, with `use_x_forwarded_for: true`.
+  - Split-DNS: `ha.steenburg.net` → `192.168.1.12` lives in
+    `dnsmasq/dns-hosts.conf` alongside the other service aliases.
+
+### HTTP config storage behavior (HA 2025.x) — gotcha
+
+HA moved `http:` integration config to `.storage/http`. The yaml block in
+`configuration.yaml` is **only read on the first startup** (controlled by
+`yaml_migration_done` in that storage file); yaml edits after that are
+silently ignored. The symptom is an `ERROR [homeassistant.components.http
+.forwarded] A request from a reverse proxy was received from <IP>, but
+your HTTP integration is not set-up for reverse proxies` on every request,
+with HA returning `400 Bad Request` to clients that send `X-Forwarded-For`
+(which, in this setup, is every request through nginx).
+
+The yaml in `configuration.yaml` is kept as documentation of intent and as
+the bootstrap source if `.storage/http` is ever deleted. For ongoing
+changes, in order of cleanliness:
+
+  1. Edit via the UI under Settings → System → Network → Trusted Proxies.
+  2. Edit `.storage/http` directly (patch the `data.stable` object) and
+     restart HA.
+  3. Edit `configuration.yaml`, flip `yaml_migration_done` to `false` in
+     `.storage/http`, restart HA. HA re-reads yaml into `data.pending`
+     (runtime respects pending), and on the next restart `pending`
+     promotes to `stable`. Script the promotion if needed.
 
 ## Logging / observability
 
