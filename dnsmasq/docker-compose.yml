@@ -27,7 +27,8 @@ services:
     volumes:
       - ./dnsmasq.conf:/etc/dnsmasq.conf
       - ./dnsmasq.leases:/var/lib/misc/dnsmasq.leases
-      - ./hosts:/etc/hosts
+      - ./dhcp-hosts.conf:/etc/dnsmasq.d/dhcp-hosts.conf
+      - ./dns-hosts.conf:/etc/dnsmasq.d/dns-hosts.conf
       - /var/tftpd:/var/tftpd
 
   autoheal:
