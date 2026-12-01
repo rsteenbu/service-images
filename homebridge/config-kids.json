@@ -8,28 +8,6 @@
     },
     "accessories": [
         {
-            "accessory": "HttpGarageDoorController",
-            "name": "Garage Door",
-            "doorOperationSeconds": 0,
-            "httpHost": "iot-garagedoor",
-            "httpPort": 80,
-            "httpSsl": false,
-            "httpStatusPollMilliseconds": 4000,
-            "httpRequestTimeoutMilliseconds": 10000,
-            "oauthAuthentication": false,
-            "apiConfig": {
-                "apiType": "Generic",
-                "doorOpenMethod": "GET",
-                "doorOpenUrl": "/door?command=operate",
-                "doorOpenSuccessContent": "OK",
-                "doorCloseMethod": "GET",
-                "doorCloseUrl": "/door?command=operate",
-                "doorCloseSuccessContent": "OK",
-                "doorStateMethod": "GET",
-                "doorStateUrl": "/door?command=status"
-            }
-        },
-        {
             "accessory": "HTTP-SWITCH",
             "name": "Backyard LV Lights",
             "switchType": "stateful",
