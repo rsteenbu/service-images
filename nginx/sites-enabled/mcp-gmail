@@ -9,6 +9,7 @@ server {
     # No Authelia include — this endpoint is bearer-only.
     # Only allow from home VLAN; external callers get dropped.
     allow 192.168.0.0/16;
+    allow 10.100.0.0/24;   # WireGuard peers
     deny all;
 
     client_max_body_size 20M;

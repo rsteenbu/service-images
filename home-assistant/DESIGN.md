@@ -34,6 +34,59 @@ calibration that Shelly ships with and the Shelly cloud/BLE features.
 Not worth it unless we're consolidating everything onto one protocol.
 Default: keep stock firmware.
 
+## Plug sourcing — adding more devices later
+
+As of 2026-12-07, Athom US V2 is often out of stock and **Kauf PLF10 is
+sold out across vendors**. Fallback options, in order of fit:
+
+**Preflashed with ESPHome (preferred — matches current pattern)**
+  - **Athom US V2** — restocks faster than Kauf; check Athom's own store
+    as well as AliExpress.
+  - **LocalBytes** (UK) — ships with Tasmota by default; request ESPHome
+    at checkout or OTA-flash Tasmota → ESPHome. Pricier, slower shipping
+    to US. Confirm ESPHome option is still offered at order time.
+
+**Non-ESPHome but clean HA integration**
+  - **More Shelly Gen 3/4** — in stock at Amazon, same Shelly integration
+    we're already setting up, same firewall rule. Lowest friction when
+    ESPHome plugs are unavailable.
+
+**Flashable yourself (only if we want to tinker)**
+  - **Sonoff S31** — the classic ESP8266 plug, header pins under the
+    sticker. One-time serial flash per device. Hard to find on Amazon at
+    the moment; check Itead directly or AliExpress.
+
+**Matter-over-WiFi (viable alternative — new category)**
+  - **Sonoff S41 Matter / S60 Matter / S61 Matter** and other Matter-
+    certified WiFi plugs work with HA natively via the Matter protocol —
+    no ESPHome, no cloud. Model name must include "Matter" / "-M";
+    non-Matter variants of the same part number exist, so verify the SKU.
+  - Requires running **`python-matter-server`** as a separate compose
+    service alongside HA. Adds one more container to this stack.
+  - **Commissioning needs mDNS/BLE reachability** between HA Matter
+    server and plug. mDNS doesn't cross VLANs by default; see the
+    "Network architecture" section — if we go Matter, commissioning
+    becomes an argument for an mDNS reflector on `mikro-router`, or
+    briefly commissioning on VLAN 10 and moving the plug to VLAN 30
+    after.
+  - Firewall rule for routed Matter traffic: **TCP 5540** (Matter default
+    port) from HA → VLAN 30, in addition to or instead of 6053/80.
+  - Matter prefers **IPv6**; confirm IPv6 is enabled on VLAN 30 (or that
+    IPv4 fallback works reliably) before committing.
+
+**Avoid / verify-before-buying**
+  - **Non-Matter newer Sonoff S-series** (plain S40 Lite, S41, S60, S61
+    without the Matter suffix) — these run eWeLink stock firmware on
+    Realtek/Beken chips. Options are OpenBeken (separate firmware
+    ecosystem) or SonoffLAN integration (local, but one more HA
+    integration to maintain). Neither is great; prefer the Matter variant
+    if going Sonoff, or pick a different brand.
+  - **Generic "Tuya / Smart Life" plugs on Amazon** — many used to be
+    ESP-based but have silently revved to Realtek/Beken. Brand name is
+    not sufficient; find a teardown or community thread for the specific
+    model + revision before ordering. A "Matter" sticker on the box is a
+    cleaner shortcut than a chip teardown.
+
 ## Network architecture — the key decision
 
 Initial assumption was that n100d / the HA container needed to be on VLAN 30
