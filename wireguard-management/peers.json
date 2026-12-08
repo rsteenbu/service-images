@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "server": {
+    "endpoint": "home.steenburg.net:51820",
+    "tunnel_subnet": "10.100.0.0/24",
+    "server_tunnel_ip": "10.100.0.1",
+    "dns": "192.168.1.5",
+    "allowed_ips": [
+      "10.100.0.0/24",
+      "192.168.1.0/24",
+      "192.168.2.0/24",
+      "192.168.3.0/24",
+      "192.168.4.0/24",
+      "192.168.5.0/24"
+    ],
+    "public_key": "CfJOYa7FZbSZMvF4X/z9NsCWg8eBwLmOqtQtKtMpdSc="
+  },
+  "op": {
+    "vault": "WireGuard",
+    "item_category": "Secure Note"
+  },
+  "peers": [
+    {
+      "name": "richs-phone-user",
+      "tunnel_ip": "10.100.0.10",
+      "device": "user iPhone",
+      "provisioned": "2026-12-06",
+      "revoked": null,
+      "op_item": "pf55uyerphmqmoq3h5jtnbcjou"
+    },
+    {
+      "name": "richs-laptop-user",
+      "tunnel_ip": "10.100.0.11",
+      "device": "user MacBook Air",
+      "provisioned": "2026-12-06",
+      "revoked": null,
+      "op_item": "zxdrndsh3qyg7uk4hhqcc556jm"
+    },
+    {
+      "name": "rich-ipad-user",
+      "tunnel_ip": "10.100.0.12",
+      "device": "user iPad",
+      "provisioned": "2026-12-07",
+      "revoked": null,
+      "op_item": "wvasdotkurw6m4q2fjz5jq4vxm"
+    }
+  ]
+}

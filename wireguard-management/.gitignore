@@ -1,0 +1,6 @@
+# Peer secrets — scripts never write these to disk long-term (staging is
+# under $(mktemp -d), wiped on exit). This is belt-and-suspenders against an
+# accidental copy landing in the repo.
+*-priv.key
+*-psk.key
+*.conf
