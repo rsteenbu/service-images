@@ -1,0 +1,15 @@
+# ntop — internal access only
+server {
+    server_name ntop.steenburg.net;
+    listen 443 ssl;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location / {
+        allow 192.168.0.0/16;
+        allow 10.100.0.0/24;   # WireGuard peers
+        deny all;
+        proxy_set_header Host localhost;
+        proxy_pass http://localhost:4000;
+    }
+}

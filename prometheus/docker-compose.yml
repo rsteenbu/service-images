@@ -13,6 +13,7 @@ services:
         tag: "prometheus"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules:/etc/prometheus/rules:ro
       - /ext/prometheus/data:/ext/prometheus/data
     command:
       - --config.file=/etc/prometheus/prometheus.yml
