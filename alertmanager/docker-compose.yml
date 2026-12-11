@@ -1,0 +1,56 @@
+version: '3.8'
+
+# Alertmanager: fan-out point for Prometheus alerts. Sends to Pushover directly
+# (in-band path — fails if n100d is dark).
+# healthchecks-heartbeat: curl-loop sidecar that pings a Healthchecks.io URL
+# every 5 min. If the heartbeat stops reaching Healthchecks, their side pages
+# via Pushover — out-of-band path for internet-down / n100d-down.
+
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    network_mode: host
+    restart: always
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "alertmanager"
+    secrets:
+      - pushover_user_key
+      - pushover_app_token
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - /ext/alertmanager/data:/alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=:9093
+      - --cluster.listen-address=
+
+  healthchecks-heartbeat:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    network_mode: host
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "healthchecks-heartbeat"
+    secrets:
+      - healthchecks_ping_url
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          curl -sf -m 10 "$$(cat /run/secrets/healthchecks_ping_url)" > /dev/null || true
+          sleep 300
+        done
+
+secrets:
+  healthchecks_ping_url:
+    file: /home/rsteenbu/secrets/healthchecks-ping-url.txt
+  pushover_user_key:
+    file: /home/rsteenbu/secrets/pushover-user-key.txt
+  pushover_app_token:
+    file: /home/rsteenbu/secrets/pushover-app-token.txt

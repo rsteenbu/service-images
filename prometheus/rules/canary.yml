@@ -1,0 +1,13 @@
+groups:
+  - name: pipeline-canary
+    rules:
+      # Fires for ~5 min after Alertmanager starts. Confirms the full pipeline:
+      # Prometheus → rules eval → Alertmanager → bridge → signal-cli → Signal.
+      - alert: AlertmanagerCanary
+        expr: time() - process_start_time_seconds{job="alertmanager"} < 300
+        for: 0m
+        labels:
+          severity: canary
+        annotations:
+          summary: "Alerting pipeline canary — Alertmanager just started, this message proves the chain works."
+          runbook_url: "https://github.com/rsteenbu/service-images/blob/main/runbooks/alertmanager-canary.md"
