@@ -75,5 +75,13 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: mktxp
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    static_configs:
+      - targets: ['localhost:49090']
+        labels:
+          hostname: n100d
+
 
 

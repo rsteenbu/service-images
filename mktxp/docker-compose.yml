@@ -1,0 +1,40 @@
+version: '3.8'
+
+# mktxp: Prometheus exporter for Mikrotik RouterOS via the native API.
+# Replaces the SNMP-sourced "not useful" Mikrotik dashboard; unlocks per-peer
+# WireGuard metrics, per-client CAPsMAN detail, firewall rule hit counts,
+# kid-control status, etc. See project_mktxp_mikrotik_metrics memory for
+# background and project_observability_uplift Phase 1 for roadmap context.
+#
+# Secret:
+#   /home/rsteenbu/secrets/mktxp-password.txt  → prometheus user (read-only,
+#   address-restricted to 192.168.1.12/32 on each of the 7 Mikrotik devices).
+
+services:
+  mktxp:
+    image: ghcr.io/akpw/mktxp:latest
+    container_name: mktxp
+    network_mode: host
+    restart: always
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "mktxp"
+    secrets:
+      - mktxp_password
+    environment:
+      MKTXP_PASSWORD_FILE: /run/secrets/mktxp_password
+      MKTXP_TEMPLATE: /mktxp.conf.template
+      MKTXP_CFG_DIR: /etc/mktxp
+    volumes:
+      - ./entrypoint.sh:/entrypoint.sh:ro
+      - ./mktxp.conf.template:/mktxp.conf.template:ro
+    entrypoint: ["/entrypoint.sh"]
+    # docker-compose v1 doesn't inherit image CMD when entrypoint is overridden,
+    # so re-specify the command the image sets by default.
+    command: ["mktxp", "export"]
+
+secrets:
+  mktxp_password:
+    file: /home/rsteenbu/secrets/mktxp-password.txt

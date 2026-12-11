@@ -1,0 +1,58 @@
+# Per-device mktxp settings. Rendered at container start: the entrypoint
+# substitutes the password placeholder with the contents of
+# /run/secrets/mktxp_password and writes the result to /etc/mktxp/mktxp.conf.
+#
+# IMPORTANT: do NOT mention the literal placeholder token anywhere in this
+# template except on the password line below, or the entrypoint's
+# text-substitute will leak the password into the rendered comment.
+#
+# All 7 devices share one 'prometheus' user (group=read, address-scoped to
+# 192.168.1.12/32 on each device). API is plaintext on 8728 — admin VLAN is
+# wired-only, so TLS-to-mikrotiks isn't worth setting up certs on 7 devices.
+#
+# [default] applies to every stanza unless overridden there. mktxp ships
+# /etc/mktxp/_mktxp.conf with the package defaults; we only override the
+# toggles we actually want flipped.
+
+[default]
+    username = prometheus
+    password = __MKTXP_PASSWORD__
+    port = 8728
+    use_ssl = False
+    enabled = True
+    interface_name_format = comment
+    # Collectors we want on that are OFF by default:
+    wireguard_peers = True     # unblocks WG health dashboard (Phase 4 #1)
+    routerboard = True         # firmware inventory for drift alerts
+    # Collectors we want off:
+    connection_stats = False   # high cardinality
+    ipv6_firewall = False
+    ipv6_route = False
+    ipv6_pool = False
+    ipv6_neighbor = False
+
+[mikro-router]
+    hostname = mikro-router
+    # Only enable on the router — it's the CAPsMAN master, the DHCP server
+    # (for VLANs it serves), and the kid-control source.
+    kid_control_assigned = True
+    kid_control_dynamic = True
+
+[mikro-switch01]
+    hostname = mikro-switch01
+    switch_port = True
+
+[mikro-cottage]
+    hostname = mikro-cottage
+
+[mikro-den]
+    hostname = mikro-den
+
+[mikro-frontyard]
+    hostname = mikro-frontyard
+
+[mikro-livingroom]
+    hostname = mikro-livingroom
+
+[mikro-masterbed]
+    hostname = mikro-masterbed

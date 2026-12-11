@@ -1,0 +1,4 @@
+# The rendered-with-password mktxp.conf is produced inside the container at
+# startup and never written back to the host, but keep this in place so a
+# future accidental bind-mount of /etc/mktxp/mktxp.conf → host doesn't leak.
+mktxp.conf
