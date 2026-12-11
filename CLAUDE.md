@@ -7,6 +7,8 @@ Home network infrastructure. One docker-compose project per subdirectory, deploy
 - **n100d** (192.168.1.12) — Loki/Alloy/Grafana/Prometheus stack, Nginx reverse proxy, Authelia, Postfix, Homebridge, Actual Budget, MongoDB, SFTP, rsyslog
 - **rpi-dns01** — dnsmasq (DNS + DHCP). Config is edited here, synced there. **DHCP leases and runtime state live on rpi-dns01, not locally** — ssh there to inspect.
 - **Mikrotik devices (7)** — router + switch + 5 APs, all CAPsMAN-managed by `mikro-router`. See [[project_mikrotik_network]] for IPs/VLAN map.
+  - **mikro-switch01 port map**: ether13=mikro-den, ether16=mikro-livingroom, ether22=mikro-frontyard, sfp-sfpplus2=mikro-cottage, mikro-masterbed=unknown. All APs show via L3 `admin` interface in `/ip neighbor print` (not physical ports) because mikro-switch01 has an IP on VLAN 20.
+  - **AP management IPs (VLAN 20 / 192.168.2.x)**: APs moved from VLAN 10 to VLAN 20 admin network 2026-12-11. Default gateway 192.168.2.1 on all APs.
 
 ## Service directories
 
