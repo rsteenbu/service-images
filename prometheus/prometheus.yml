@@ -83,5 +83,17 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: node
+    static_configs:
+      - targets: ['n100d:9100']
+        labels:
+          hostname: n100d
+      - targets: ['rpi-dns01:9100']
+        labels:
+          hostname: rpi-dns01
+      - targets: ['voron:9100']
+        labels:
+          hostname: voron
+
 
 
