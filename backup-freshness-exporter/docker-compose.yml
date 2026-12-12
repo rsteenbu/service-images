@@ -1,0 +1,26 @@
+version: '3.8'
+
+# Mikrotik backup freshness exporter: scans /home/ftp-files/ for files matching
+# <device>-<YYYYMMDD>.(rsc|backup) and emits mikrotik_backup_age_seconds and
+# mikrotik_backup_count per device/format. Fresh scan on every scrape.
+#
+# Phase 2 "backups fresh" cockpit tile is built from
+#   max by (device) (mikrotik_backup_age_seconds) < 36*3600
+
+services:
+  backup-freshness-exporter:
+    build: .
+    image: backup-freshness-exporter:latest
+    container_name: backup-freshness-exporter
+    network_mode: host
+    restart: always
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "udp://n100d:514"
+        tag: "backup-freshness-exporter"
+    volumes:
+      - /home/ftp-files:/data:ro
+    environment:
+      BACKUP_DIR: /data
+      PORT: "9177"

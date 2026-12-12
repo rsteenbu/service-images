@@ -92,5 +92,11 @@ scrape_configs:
           hostname: macmini
           role: ai
 
+  - job_name: mikrotik-backup-freshness
+    static_configs:
+      - targets: ['localhost:9177']
+        labels:
+          hostname: n100d
+
 
 
