@@ -118,5 +118,11 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: loki
+    static_configs:
+      - targets: ['localhost:3100']
+        labels:
+          hostname: n100d
+
 
 
