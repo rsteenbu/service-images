@@ -5,6 +5,7 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
+    allow 127.0.0.1;       # Prometheus scraping /api/prometheus from n100d
     allow 192.168.0.0/16;
     allow 10.100.0.0/24;   # WireGuard peers
     deny all;

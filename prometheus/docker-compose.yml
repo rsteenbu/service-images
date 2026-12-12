@@ -11,6 +11,8 @@ services:
       options:
         syslog-address: "udp://n100d:514"
         tag: "prometheus"
+    secrets:
+      - home_assistant_token
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./rules:/etc/prometheus/rules:ro
@@ -23,3 +25,7 @@ services:
       - --storage.tsdb.path=/ext/prometheus/data
       - --storage.tsdb.retention.size=500GB
       - --enable-feature=remote-write-receiver
+
+secrets:
+  home_assistant_token:
+    file: /home/rsteenbu/secrets/home-assistant-token.txt

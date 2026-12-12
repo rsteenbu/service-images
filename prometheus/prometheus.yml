@@ -98,5 +98,19 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: home-assistant
+    scrape_interval: 60s
+    metrics_path: /api/prometheus
+    scheme: https
+    tls_config:
+      server_name: ha.steenburg.net
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/home_assistant_token
+    static_configs:
+      - targets: ['ha.steenburg.net:443']
+        labels:
+          hostname: n100d
+
 
 
