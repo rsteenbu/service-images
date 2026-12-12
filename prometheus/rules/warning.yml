@@ -1,0 +1,64 @@
+groups:
+  - name: warning-patches
+    rules:
+      # Debian's prometheus-node-exporter-apt timer refreshes the cache every
+      # time it ticks (unattended-upgrades + apt update). 48h without a tick
+      # means the timer or the service is broken.
+      - alert: UnattendedUpgradesStale
+        expr: (time() - apt_package_cache_timestamp_seconds) / 86400 > 2
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.hostname }}: apt cache has not refreshed in {{ printf "%.1f" $value }} days — unattended-upgrades likely broken.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/unattended-upgrades-stale.md'
+
+  - name: warning-backups
+    rules:
+      # Any Mikrotik device whose newest backup is older than 36h. The hourly
+      # route53 cron also carries the backup script.
+      - alert: MikrotikBackupStale
+        expr: mikrotik_backup_age_seconds / 3600 > 36
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.device }}: newest {{ $labels.format }} backup is {{ printf "%.1f" $value }}h old.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/mikrotik-backup-stale.md'
+
+  - name: warning-firmware
+    rules:
+      # Per-device nudge: if an upgrade has been available for 7+ days, remind
+      # me. Threshold uses `for:` because we only care about durable state.
+      - alert: RouterOSUpgradeOutstanding
+        expr: mktxp_routerboard_firmware_upgrade_available == 1
+        for: 7d
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.routerboard_name }} has had RouterOS upgrade {{ $labels.upgrade_firmware }} available for 7 days (currently on {{ $labels.current_firmware }}).'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/routeros-upgrade-outstanding.md'
+
+  - name: warning-capacity
+    rules:
+      # Root fs > 85% on any host. Prometheus WAL on n100d lives on /ext so
+      # it's a separate mountpoint; add another alert for it later if needed.
+      - alert: HighDiskUsage
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="node",mountpoint="/"} / node_filesystem_size_bytes{job="node",mountpoint="/"}) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.hostname }}: root filesystem {{ printf "%.1f" $value }}% full.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/high-disk-usage.md'
+
+      # Pi throttles at 80°C, hard-throttles at 85°C. 75°C sustained is the
+      # "something is wrong, airflow or ambient" warning threshold.
+      - alert: HighPiTemperature
+        expr: avg by (hostname) (node_hwmon_temp_celsius{job="node"}) > 75
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.hostname }}: avg temperature {{ printf "%.1f" $value }}°C sustained 10 min.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/high-pi-temperature.md'
