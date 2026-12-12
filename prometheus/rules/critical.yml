@@ -1,8 +1,10 @@
 groups:
   - name: critical-hosts
     rules:
+      # voron is the 3D printer — powered down regularly between prints, so
+      # its offline state is expected and non-actionable.
       - alert: HostDown
-        expr: up{job="node"} == 0
+        expr: up{job="node",hostname!="voron"} == 0
         for: 5m
         labels:
           severity: critical
@@ -53,8 +55,12 @@ groups:
       # Any Prometheus scrape failing for 10 min. Narrower-signal rules above
       # (HostDown, ServiceDown) will usually fire first, but this is the
       # catch-all so a new scrape target can't fail silently.
+      #
+      # Excludes voron (powered down between prints) — this drops both its
+      # job=node and job=klipper scrapes in one matcher since both carry
+      # hostname="voron".
       - alert: PrometheusScrapeFailure
-        expr: up == 0
+        expr: up{hostname!="voron"} == 0
         for: 10m
         labels:
           severity: critical

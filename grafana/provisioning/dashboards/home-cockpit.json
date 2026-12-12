@@ -119,7 +119,7 @@
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"
           },
-          "expr": "count(up{job=\"node\"}==1)",
+          "expr": "count(up{job=\"node\",hostname!=\"voron\"}==1)",
           "refId": "A",
           "instant": true
         }
@@ -137,11 +137,11 @@
               },
               {
                 "color": "orange",
-                "value": 3
+                "value": 2
               },
               {
                 "color": "green",
-                "value": 4
+                "value": 3
               }
             ]
           },
