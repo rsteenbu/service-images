@@ -3,32 +3,9 @@ logging {
 }
 
 
-// Local OS Metrics
-prometheus.exporter.unix "local_system" {
-  include_exporter_metrics = true
-  procfs_path              = "/host/proc"
-  sysfs_path               = "/host/sys"
-}
-prometheus.scrape "scrape_metrics" {
-  targets         = prometheus.exporter.unix.local_system.targets
-  forward_to      = [prometheus.relabel.node.receiver]
-  scrape_interval = "10s"
-  job_name        = "integrations/node_exporter"
-}
-
-prometheus.relabel "node" {
-  forward_to = [prometheus.remote_write.metrics_service.receiver]
-
-  rule {
-    target_label = "job"
-    replacement  = "integrations/node_exporter"
-  }
-
-  rule {
-    target_label = "hostname"
-    replacement  = constants.hostname
-  }
-}
+// Local OS Metrics: handled by the standalone prometheus-node-exporter
+// systemd service and scraped by Prometheus as job=node. The Alloy
+// integration previously here duplicated that scrape; removed to dedup.
 
 // Mikrotik SNMP
 prometheus.exporter.snmp "snmp_service" {

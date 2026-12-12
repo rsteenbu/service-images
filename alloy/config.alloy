@@ -27,33 +27,6 @@ loki.write "default" {
   }
 }
 
-// ============ METRICS ============
-
-prometheus.exporter.unix "node" {}
-
-prometheus.scrape "node" {
-  targets         = prometheus.exporter.unix.node.targets
-  forward_to      = [prometheus.relabel.node.receiver]
-  scrape_interval = "60s"
-  job_name        = "integrations/node_exporter"
-}
-
-prometheus.relabel "node" {
-  forward_to = [prometheus.remote_write.default.receiver]
-
-  rule {
-    target_label = "job"
-    replacement  = "integrations/node_exporter"
-  }
-
-  rule {
-    target_label = "hostname"
-    replacement  = constants.hostname
-  }
-}
-
-prometheus.remote_write "default" {
-  endpoint {
-    url = "http://PROMETHEUS_HOST:9090/api/v1/write"
-  }
-}
+// Metrics on remote hosts: a standalone prometheus-node-exporter systemd
+// service listens on :9100 and is pulled directly by Prometheus as job=node.
+// The Alloy node_exporter integration previously here duplicated that scrape.
