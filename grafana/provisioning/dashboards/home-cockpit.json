@@ -20,7 +20,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -84,9 +84,9 @@
       "type": "stat",
       "title": "Mikrotiks reachable",
       "gridPos": {
-        "x": 6,
+        "x": 4,
         "y": 0,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -148,11 +148,77 @@
     {
       "id": 3,
       "type": "stat",
+      "title": "RouterOS firmware upgrades",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "admcgbr6g84cgf"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
+          },
+          "expr": "sum(mktxp_routerboard_firmware_upgrade_available)",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
       "title": "Oldest Mikrotik backup",
       "gridPos": {
         "x": 12,
         "y": 0,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -212,13 +278,13 @@
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "type": "stat",
       "title": "Security updates pending (max/host)",
       "gridPos": {
-        "x": 18,
+        "x": 16,
         "y": 0,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -278,12 +344,213 @@
       }
     },
     {
-      "id": 5,
+      "id": 6,
+      "type": "stat",
+      "title": "Days since reboot",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "admcgbr6g84cgf"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
+          },
+          "expr": "(time() - node_boot_time_seconds{job=\"node\"}) / 86400",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{hostname}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Days since apt cache update",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "admcgbr6g84cgf"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
+          },
+          "expr": "(time() - apt_package_cache_timestamp_seconds) / 86400",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{hostname}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 7
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Security updates pending",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "admcgbr6g84cgf"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
+          },
+          "expr": "sum by (hostname) (apt_upgrades_pending{origin=~\".*[sS]ecurity.*\"})",
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{hostname}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 9,
       "type": "timeseries",
       "title": "CPU used %",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -327,12 +594,12 @@
       }
     },
     {
-      "id": 6,
+      "id": 10,
       "type": "timeseries",
       "title": "Memory used %",
       "gridPos": {
         "x": 6,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -376,12 +643,12 @@
       }
     },
     {
-      "id": 7,
+      "id": 11,
       "type": "timeseries",
       "title": "Root filesystem used %",
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -425,12 +692,12 @@
       }
     },
     {
-      "id": 8,
+      "id": 12,
       "type": "timeseries",
       "title": "Temperature (\u00b0C)",
       "gridPos": {
         "x": 18,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -474,12 +741,12 @@
       }
     },
     {
-      "id": 9,
+      "id": 13,
       "type": "timeseries",
       "title": "WAN throughput (ether1 on mikro-router)",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -531,12 +798,12 @@
       }
     },
     {
-      "id": 10,
+      "id": 14,
       "type": "timeseries",
       "title": "PoE power on CRS328 (watts)",
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 16,
         "w": 12,
         "h": 8
       },
@@ -580,12 +847,12 @@
       }
     },
     {
-      "id": 11,
+      "id": 15,
       "type": "stat",
       "title": "dnsmasq",
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -667,12 +934,12 @@
       }
     },
     {
-      "id": 12,
+      "id": 16,
       "type": "stat",
       "title": "nginx",
       "gridPos": {
         "x": 4,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -761,12 +1028,12 @@
       }
     },
     {
-      "id": 13,
+      "id": 17,
       "type": "stat",
       "title": "home-assistant",
       "gridPos": {
         "x": 8,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -855,12 +1122,12 @@
       }
     },
     {
-      "id": 14,
+      "id": 18,
       "type": "stat",
       "title": "homebridge",
       "gridPos": {
         "x": 12,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -942,12 +1209,12 @@
       }
     },
     {
-      "id": 15,
+      "id": 19,
       "type": "stat",
       "title": "mongodb",
       "gridPos": {
         "x": 16,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -1029,12 +1296,12 @@
       }
     },
     {
-      "id": 16,
+      "id": 20,
       "type": "stat",
       "title": "postfix",
       "gridPos": {
         "x": 20,
-        "y": 19,
+        "y": 24,
         "w": 4,
         "h": 5
       },
@@ -1116,12 +1383,12 @@
       }
     },
     {
-      "id": 17,
+      "id": 21,
       "type": "timeseries",
       "title": "Loki ingestion rate (lines/sec)",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 29,
         "w": 12,
         "h": 7
       },
@@ -1165,12 +1432,12 @@
       }
     },
     {
-      "id": 18,
+      "id": 22,
       "type": "timeseries",
       "title": "dnsmasq DHCPACK rate (acks/sec)",
       "gridPos": {
         "x": 12,
-        "y": 24,
+        "y": 29,
         "w": 12,
         "h": 7
       },
@@ -1214,12 +1481,12 @@
       }
     },
     {
-      "id": 19,
+      "id": 23,
       "type": "timeseries",
       "title": "SSH auth failures per hour (by host)",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 36,
         "w": 12,
         "h": 7
       },
@@ -1263,12 +1530,12 @@
       }
     },
     {
-      "id": 20,
+      "id": 24,
       "type": "timeseries",
       "title": "Mikrotik WAN input drops (packets/sec)",
       "gridPos": {
         "x": 12,
-        "y": 31,
+        "y": 36,
         "w": 12,
         "h": 7
       },
