@@ -1,0 +1,34 @@
+groups:
+  - name: meta-alloy
+    rules:
+      # Alloy config failed to reload. The metric is a cumulative counter so
+      # increase() over a window catches new failures without re-firing on
+      # old ones.
+      - alert: AlloyConfigLoadFailure
+        expr: increase(alloy_config_load_failures_total[15m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Alloy config load failed on {{ $labels.hostname }} — pipeline may be running on stale config.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/alloy-config-load-failure.md'
+
+      # Syslog parsing errors in Alloy pipeline. Low constant baseline is OK;
+      # sustained >1/sec means a format regression in a syslog producer.
+      - alert: AlloyLogParsingErrorRate
+        expr: sum(rate(loki_source_syslog_parsing_errors_total[10m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Alloy syslog parsing error rate {{ printf "%.2f" $value }}/sec over 10m — a log producer likely changed format.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/alloy-parsing-errors.md'
+
+  # HeartbeatSidecarDown deferred: the curl-loop sidecar emits no stdout on
+  # success, so there's nothing Prometheus can scrape. Options for a future
+  # pass:
+  #   1. Add a `loki.process` metrics stage in alloy-config.alloy that
+  #      increments a counter on each heartbeat log line (after modifying the
+  #      sidecar to echo on each cycle), then alert on that counter stalling.
+  #   2. Add a lightweight cadvisor sidecar for container-health metrics.
+  # Not done this pass.

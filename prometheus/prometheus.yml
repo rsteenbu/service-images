@@ -124,6 +124,12 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: alloy
+    static_configs:
+      - targets: ['localhost:12345']
+        labels:
+          hostname: n100d
+
   - job_name: blackbox-icmp
     metrics_path: /probe
     params:
