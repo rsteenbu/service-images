@@ -33,11 +33,8 @@ services:
       - loki
     volumes:
       - ./alloy-config.alloy:/etc/alloy/config.alloy:ro
-      - ./snmp_localbuild.yml:/etc/alloy/snmp_localbuild.yml:ro
       - /ext/alloy:/ext/alloy
       - /var/log/iot.log:/var/log/iot.log:ro
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
       - /run/log/journal:/run/log/journal:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     command: run /etc/alloy/config.alloy --storage.path=/ext/alloy

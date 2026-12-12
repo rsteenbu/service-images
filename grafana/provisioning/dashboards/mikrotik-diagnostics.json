@@ -4,7 +4,7 @@
   "timezone": "browser",
   "refresh": "30s",
   "schemaVersion": 38,
-  "version": 1,
+  "version": 2,
   "tags": [
     "mikrotik",
     "network"
@@ -20,12 +20,13 @@
           "uid": "admcgbr6g84cgf"
         },
         "query": {
-          "query": "label_values(up{job=~\"integrations/snmp/mikro.*\"}, device)",
+          "query": "label_values(mktxp_system_uptime{job=\"mktxp\"}, routerboard_name)",
           "refId": "A"
         },
         "multi": true,
         "includeAll": true,
         "current": {
+          "selected": false,
           "text": "All",
           "value": "$__all"
         },
@@ -41,12 +42,13 @@
           "uid": "admcgbr6g84cgf"
         },
         "query": {
-          "query": "label_values(ifHCInOctets{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}, ifName)",
+          "query": "label_values(mktxp_interface_rx_byte_total{job=\"mktxp\",routerboard_name=~\"$device\"}, name)",
           "refId": "A"
         },
         "multi": true,
         "includeAll": true,
         "current": {
+          "selected": false,
           "text": "All",
           "value": "$__all"
         },
@@ -130,7 +132,7 @@
       },
       "targets": [
         {
-          "expr": "up{job=~\"integrations/snmp/mikro.*\"}",
+          "expr": "mktxp_system_uptime{job=\"mktxp\"} > bool 0",
           "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
@@ -182,7 +184,7 @@
       },
       "targets": [
         {
-          "expr": "count(mtxrWifiRegistrationSignal{job=~\"integrations/snmp/mikro.*\"})",
+          "expr": "sum(mktxp_capsman_registrations_count{job=\"mktxp\"})",
           "legendFormat": "clients",
           "datasource": {
             "type": "prometheus",
@@ -231,7 +233,7 @@
       },
       "targets": [
         {
-          "expr": "avg by (device) (hrProcessorLoad{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"})",
+          "expr": "avg by (routerboard_name) (mktxp_system_cpu_load{job=\"mktxp\",routerboard_name=~\"$device\"})",
           "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
@@ -267,7 +269,7 @@
       },
       "targets": [
         {
-          "expr": "100 * hrStorageUsed{hrStorageDescr=\"main memory\",job=~\"integrations/snmp/mikro.*\",device=~\"$device\"} / hrStorageSize{hrStorageDescr=\"main memory\",job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}",
+          "expr": "100 * (1 - mktxp_system_free_memory{job=\"mktxp\",routerboard_name=~\"$device\"} / mktxp_system_total_memory{job=\"mktxp\",routerboard_name=~\"$device\"})",
           "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
@@ -303,7 +305,7 @@
       },
       "targets": [
         {
-          "expr": "mtxrHlTemperature{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"} / 10",
+          "expr": "mktxp_system_cpu_temperature{job=\"mktxp\",routerboard_name=~\"$device\"} or mktxp_system_routerboard_temperature{job=\"mktxp\",routerboard_name=~\"$device\"}",
           "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
@@ -352,7 +354,7 @@
       },
       "targets": [
         {
-          "expr": "rate(ifHCInOctets{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"$interface\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_rx_byte_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"$interface\"}[5m]) * 8",
           "legendFormat": "{{device}} {{ifName}}",
           "datasource": {
             "type": "prometheus",
@@ -388,7 +390,7 @@
       },
       "targets": [
         {
-          "expr": "rate(ifHCOutOctets{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"$interface\"}[5m]) * 8",
+          "expr": "rate(mktxp_interface_tx_byte_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"$interface\"}[5m]) * 8",
           "legendFormat": "{{device}} {{ifName}}",
           "datasource": {
             "type": "prometheus",
@@ -437,7 +439,7 @@
       },
       "targets": [
         {
-          "expr": "rate(ifInErrors{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"ether.*|sfp.*\"}[5m])",
+          "expr": "rate(mktxp_interface_rx_error_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"ether.*|sfp.*\"}[5m])",
           "legendFormat": "{{device}} {{ifName}} RX",
           "datasource": {
             "type": "prometheus",
@@ -445,7 +447,7 @@
           }
         },
         {
-          "expr": "rate(ifOutErrors{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"ether.*|sfp.*\"}[5m])",
+          "expr": "rate(mktxp_interface_tx_error_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"ether.*|sfp.*\"}[5m])",
           "legendFormat": "{{device}} {{ifName}} TX",
           "datasource": {
             "type": "prometheus",
@@ -481,7 +483,7 @@
       },
       "targets": [
         {
-          "expr": "rate(ifInDiscards{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"ether.*|sfp.*\"}[5m])",
+          "expr": "rate(mktxp_interface_rx_drop_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"ether.*|sfp.*\"}[5m])",
           "legendFormat": "{{device}} {{ifName}} RX",
           "datasource": {
             "type": "prometheus",
@@ -489,7 +491,7 @@
           }
         },
         {
-          "expr": "rate(ifOutDiscards{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"ether.*|sfp.*\"}[5m])",
+          "expr": "rate(mktxp_interface_tx_drop_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"ether.*|sfp.*\"}[5m])",
           "legendFormat": "{{device}} {{ifName}} TX",
           "datasource": {
             "type": "prometheus",
@@ -526,7 +528,7 @@
       },
       "targets": [
         {
-          "expr": "increase(mtxrInterfaceStatsLinkDowns{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}[$__range]) > 0",
+          "expr": "increase(mktxp_link_downs_total{job=\"mktxp\",routerboard_name=~\"$device\"}[$__range]) > 0",
           "legendFormat": "{{device}} {{ifName}}",
           "datasource": {
             "type": "prometheus",
@@ -562,7 +564,7 @@
       },
       "targets": [
         {
-          "expr": "rate(mtxrInterfaceStatsRxFCSError{job=~\"integrations/snmp/mikro.*\",device=~\"$device\",ifName=~\"ether.*|sfp.*\"}[5m])",
+          "expr": "rate(mktxp_switch_rx_fcs_error_total{job=\"mktxp\",routerboard_name=~\"$device\",name=~\"ether.*|sfp.*\"}[5m])",
           "legendFormat": "{{device}} {{ifName}}",
           "datasource": {
             "type": "prometheus",
@@ -611,7 +613,7 @@
       },
       "targets": [
         {
-          "expr": "count by (device) (mtxrWifiRegistrationSignal{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"})",
+          "expr": "mktxp_capsman_registrations_count{job=\"mktxp\"}",
           "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
@@ -647,80 +649,8 @@
       },
       "targets": [
         {
-          "expr": "mtxrWifiRegistrationSignal{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}",
+          "expr": "mktxp_capsman_clients_signal_strength{job=\"mktxp\"}",
           "legendFormat": "{{device}} {{mtxrWifiRegistrationMacAddress}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "admcgbr6g84cgf"
-          }
-        }
-      ]
-    },
-    {
-      "id": 18,
-      "type": "timeseries",
-      "title": "WiFi Noise Floor",
-      "gridPos": {
-        "x": 0,
-        "y": 50,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "admcgbr6g84cgf"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "dBm"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "expr": "mtxrWlApNoiseFloor{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}",
-          "legendFormat": "{{device}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "admcgbr6g84cgf"
-          }
-        }
-      ]
-    },
-    {
-      "id": 19,
-      "type": "timeseries",
-      "title": "WiFi Overall TX CCQ",
-      "gridPos": {
-        "x": 12,
-        "y": 50,
-        "w": 12,
-        "h": 8
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "admcgbr6g84cgf"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "expr": "mtxrWlApOverallTxCCQ{job=~\"integrations/snmp/mikro.*\",device=~\"$device\"}",
-          "legendFormat": "{{device}}",
           "datasource": {
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"

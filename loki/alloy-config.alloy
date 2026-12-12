@@ -7,86 +7,9 @@ logging {
 // systemd service and scraped by Prometheus as job=node. The Alloy
 // integration previously here duplicated that scrape; removed to dedup.
 
-// Mikrotik SNMP
-prometheus.exporter.snmp "snmp_service" {
-    config_file = "/etc/alloy/snmp_localbuild.yml"
-
-    target "mikro_router" {
-        address     = "192.168.1.1"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-router", }
-    }
-
-    target "mikro_switch01" {
-        address     = "192.168.2.20"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-switch01", }
-    }
-
-    target "mikro_cottage" {
-        address     = "192.168.1.26"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-cottage", }
-    }
-
-    target "mikro_frontyard" {
-        address     = "192.168.1.25"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-frontyard", }
-    }
-
-    target "mikro_den" {
-        address     = "192.168.1.27"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-den", }
-    }
-
-    target "mikro_masterbed" {
-        address     = "192.168.1.28"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-masterbed", }
-    }
-
-    target "mikro_livingroom" {
-        address     = "192.168.1.29"
-        module      = "system,if_mib,mikrotik,hrDevice,hrStorage"
-        walk_params = "private"
-        labels      = { "device" = "mikro-livingroom", }
-    }
-
-    walk_param "private" {
-        retries = "2"
-    }
-    walk_param "public" {
-        retries = "2"
-    }
-}
-prometheus.scrape "scrape_snmp" {
-    targets    = prometheus.exporter.snmp.snmp_service.targets
-    forward_to      = [prometheus.relabel.snmp_relabel.receiver]
-}
-
-prometheus.relabel "snmp_relabel" {
-  forward_to = [prometheus.remote_write.metrics_service.receiver]
-
-  rule {
-    target_label = "hostname"
-    replacement  = constants.hostname
-  }
-}
-
-
-prometheus.remote_write "metrics_service" {
-    endpoint {
-        url = "http://localhost:9090/api/v1/write"
-    }
-}
+// Mikrotik metrics come from the native API via mktxp (scraped directly by
+// Prometheus as job=mktxp). The Alloy SNMP integration previously here
+// was flaky on 5 of 7 devices and is now redundant.
 
 
 // Journal Logs

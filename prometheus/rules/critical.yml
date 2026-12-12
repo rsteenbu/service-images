@@ -53,13 +53,8 @@ groups:
       # Any Prometheus scrape failing for 10 min. Narrower-signal rules above
       # (HostDown, ServiceDown) will usually fire first, but this is the
       # catch-all so a new scrape target can't fail silently.
-      #
-      # Excludes `integrations/snmp/*` because mktxp replaced SNMP as the
-      # primary Mikrotik data source; the SNMP integration is currently
-      # degraded and tracked separately. Re-include once SNMP is either
-      # fixed or removed.
       - alert: PrometheusScrapeFailure
-        expr: up{job!~"integrations/snmp/.*"} == 0
+        expr: up == 0
         for: 10m
         labels:
           severity: critical
