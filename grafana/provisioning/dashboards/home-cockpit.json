@@ -74,6 +74,13 @@
                 }
               }
             }
+          ],
+          "links": [
+            {
+              "title": "Drill down: Internet",
+              "url": "/d/fleet-status/fleet-status?viewPanel=1",
+              "targetBlank": false
+            }
           ]
         },
         "overrides": []
@@ -140,7 +147,14 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Drill down: Hosts reachable",
+              "url": "/d/fleet-status/fleet-status?viewPanel=2",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -206,7 +220,14 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Drill down: Mikrotiks reachable",
+              "url": "/d/fleet-status/fleet-status?viewPanel=3",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -272,7 +293,14 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Drill down: RouterOS firmware upgrades",
+              "url": "/d/fleet-status/fleet-status?viewPanel=4",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -338,7 +366,14 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Drill down: Oldest Mikrotik backup",
+              "url": "/d/fleet-status/fleet-status?viewPanel=5",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
@@ -404,7 +439,14 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "links": [
+            {
+              "title": "Drill down: Security updates pending (max/host)",
+              "url": "/d/fleet-status/fleet-status?viewPanel=6",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
