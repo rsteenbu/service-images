@@ -24,11 +24,21 @@ groups:
           summary: 'Alloy syslog parsing error rate {{ printf "%.2f" $value }}/sec over 10m — a log producer likely changed format.'
           runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/alloy-parsing-errors.md'
 
-  # HeartbeatSidecarDown deferred: the curl-loop sidecar emits no stdout on
-  # success, so there's nothing Prometheus can scrape. Options for a future
-  # pass:
-  #   1. Add a `loki.process` metrics stage in alloy-config.alloy that
-  #      increments a counter on each heartbeat log line (after modifying the
-  #      sidecar to echo on each cycle), then alert on that counter stalling.
-  #   2. Add a lightweight cadvisor sidecar for container-health metrics.
-  # Not done this pass.
+  - name: meta-heartbeat
+    rules:
+      # The healthchecks-heartbeat sidecar logs one "heartbeat ping ..." line
+      # per cycle (every 5 min). Alloy's loki.process stage increments
+      # heartbeat_pings_total on each match. If the sidecar dies, hangs, or
+      # Alloy stops seeing its logs, this counter stalls — alert fires.
+      # The 15m rate window gives us three cycles to see a sample.
+      # Note: Alloy's stage.metrics prefixes counter names with
+      # `loki_process_custom_`. The 15m rate window captures three 5-min
+      # cycles; 10m for: dampens boot-time cold starts.
+      - alert: HeartbeatSidecarDown
+        expr: sum(rate(loki_process_custom_heartbeat_pings_total[15m])) == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Healthchecks heartbeat sidecar has not emitted a ping for 15 min — out-of-band paging path is likely broken.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/heartbeat-sidecar-down.md'

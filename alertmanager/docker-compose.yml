@@ -40,10 +40,17 @@ services:
     secrets:
       - healthchecks_ping_url
     entrypoint: ["/bin/sh", "-c"]
+    # Emits one log line per cycle (ok|failed). Alloy counts these via a
+    # stage.metrics in loki/alloy-config.alloy, and Prometheus alerts when
+    # the counter stalls (see HeartbeatSidecarDown in rules/meta.yml).
     command:
       - |
         while true; do
-          curl -sf -m 10 "$$(cat /run/secrets/healthchecks_ping_url)" > /dev/null || true
+          if curl -sf -m 10 "$$(cat /run/secrets/healthchecks_ping_url)" > /dev/null; then
+            echo "heartbeat ping ok"
+          else
+            echo "heartbeat ping failed"
+          fi
           sleep 300
         done
 

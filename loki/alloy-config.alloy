@@ -134,6 +134,25 @@ loki.process "syslog" {
       values = { server_name = "" }
     }
   }
+
+  // Healthchecks heartbeat sidecar emits "heartbeat ping ok|failed" once per
+  // cycle. Convert that to a Prometheus counter on Alloy's /metrics so
+  // HeartbeatSidecarDown (prometheus/rules/meta.yml) can alert on stall.
+  stage.match {
+    selector = `{application="healthchecks-heartbeat"}`
+    stage.regex {
+      expression = `heartbeat ping (?P<result>\S+)`
+    }
+    stage.metrics {
+      metric.counter {
+        name        = "heartbeat_pings_total"
+        description = "Pings emitted by the healthchecks-heartbeat sidecar"
+        source      = "result"
+        action      = "inc"
+        match_all   = false
+      }
+    }
+  }
 }
 
 loki.relabel "syslog_header_labels" {
