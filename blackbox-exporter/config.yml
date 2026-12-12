@@ -1,0 +1,15 @@
+modules:
+  icmp:
+    prober: icmp
+    timeout: 5s
+    icmp:
+      preferred_ip_protocol: ip4
+
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200, 301, 302, 400, 403]
+      fail_if_ssl: false
+      fail_if_not_ssl: false
