@@ -1,0 +1,63 @@
+groups:
+  - name: critical-hosts
+    rules:
+      - alert: HostDown
+        expr: up{job="node"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Host {{ $labels.hostname }} unreachable for 5 min (job=node).'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/host-down.md'
+
+  - name: critical-services
+    rules:
+      # Any user-visible service failing its scrape for 5 min. Excludes the
+      # node / mktxp / blackbox-icmp jobs because those are covered by HostDown
+      # and InternetDown; keeping them here would double-page.
+      - alert: ServiceDown
+        expr: up{job=~"nginx|home-assistant|loki|alertmanager|mikrotik-backup-freshness"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Service {{ $labels.job }} on {{ $labels.hostname }} has been down for 5 min.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/service-down.md'
+
+  - name: critical-internet
+    rules:
+      # Fires only when ALL blackbox probe targets fail — guards against one
+      # upstream being blocked or flaky.
+      - alert: InternetDown
+        expr: max(probe_success{job="blackbox-icmp"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'All internet ICMP probes have failed for 2 min — WAN or DNS broken.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/internet-down.md'
+
+  - name: critical-observability
+    rules:
+      # Zero ingestion for 10 min continuous means Alloy stopped shipping logs
+      # or Loki is wedged — either way the logs pipeline is dead silent.
+      - alert: LokiIngestionStopped
+        expr: rate(loki_distributor_lines_received_total[10m]) == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Loki ingestion rate is zero for 10 min — Alloy pipeline likely broken.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/loki-ingestion-stopped.md'
+
+      # Any Prometheus scrape failing for 10 min. Narrower-signal rules above
+      # (HostDown, ServiceDown) will usually fire first, but this is the
+      # catch-all so a new scrape target can't fail silently.
+      - alert: PrometheusScrapeFailure
+        expr: up == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Scrape target {{ $labels.instance }} (job={{ $labels.job }}) has been down for 10 min.'
+          runbook_url: 'https://github.com/rsteenbu/service-images/blob/main/runbooks/prometheus-scrape-failure.md'
