@@ -735,7 +735,14 @@
               }
             }
           ],
-          "noValue": "DOWN"
+          "noValue": "DOWN",
+          "links": [
+            {
+              "title": "Open nginx dashboard",
+              "url": "/d/nginx-health/nginx-health",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
