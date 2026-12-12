@@ -829,7 +829,14 @@
               }
             }
           ],
-          "noValue": "DOWN"
+          "noValue": "DOWN",
+          "links": [
+            {
+              "title": "Open home-assistant dashboard",
+              "url": "/d/home-assistant/home-assistant-health",
+              "targetBlank": false
+            }
+          ]
         },
         "overrides": []
       },
