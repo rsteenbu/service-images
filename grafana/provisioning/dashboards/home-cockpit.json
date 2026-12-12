@@ -677,16 +677,16 @@
         "h": 5
       },
       "datasource": {
-        "type": "loki",
-        "uid": "edqunhtg56n7ka"
+        "type": "prometheus",
+        "uid": "admcgbr6g84cgf"
       },
       "targets": [
         {
           "datasource": {
-            "type": "loki",
-            "uid": "edqunhtg56n7ka"
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
           },
-          "expr": "sum(count_over_time({application=\"nginx\"}[10m]))",
+          "expr": "up{job=\"nginx\"}",
           "refId": "A",
           "instant": true
         }

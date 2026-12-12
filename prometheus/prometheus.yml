@@ -112,5 +112,11 @@ scrape_configs:
         labels:
           hostname: n100d
 
+  - job_name: nginx
+    static_configs:
+      - targets: ['localhost:9113']
+        labels:
+          hostname: n100d
+
 
 
