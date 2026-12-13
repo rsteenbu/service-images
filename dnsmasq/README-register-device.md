@@ -43,8 +43,9 @@ And, unless `--no-dns`, appends to `dns-hosts.conf`:
 
 ```
 address=/xmastree-switch.steenburg.net/192.168.3.10
-local=/xmastree-switch.steenburg.net/
 ```
+
+Just the one line — `dns-hosts.conf` has a blanket `local=/steenburg.net/` that makes dnsmasq authoritative for the whole zone, so per-name `local=/.../` entries are no longer needed. (Earlier versions of this script wrote both lines.)
 
 `dnsmasq.conf` pulls both files in via `conf-file=/etc/dnsmasq.d/…` directives; they're mounted into the container at that path by `docker-compose.yml`.
 
@@ -83,7 +84,7 @@ git commit -m "add <name>-<type> to IoT reservations"
 
 ## Removing a device
 
-Not currently automated. Remove the `dhcp-host=…` line from `dhcp-hosts.conf` and (if present) the matching `address=…` + `local=…` pair from `dns-hosts.conf`, then commit and sync. If demand grows, add a `--remove <name>` mode to the script.
+Not currently automated. Remove the `dhcp-host=…` line from `dhcp-hosts.conf` and (if present) the matching `address=…` line from `dns-hosts.conf`, then commit and sync. If demand grows, add a `--remove <name>` mode to the script.
 
 ## Related
 

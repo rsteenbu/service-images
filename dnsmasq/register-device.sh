@@ -153,9 +153,10 @@ else
 fi
 
 # --- build lines ---
+# dns-hosts.conf has a blanket local=/steenburg.net/ that makes dnsmasq
+# authoritative for the whole zone, so we no longer emit a per-name local=.
 NEW_DHCP="dhcp-host=${MAC},set:iot,${NAME},${IP},infinite"
 NEW_ADDR="address=/${NAME}.steenburg.net/${IP}"
-NEW_LOCAL="local=/${NAME}.steenburg.net/"
 
 # --- dry run ---
 if [[ $DRY_RUN -eq 1 ]]; then
@@ -164,7 +165,6 @@ if [[ $DRY_RUN -eq 1 ]]; then
   if [[ $NO_DNS -eq 0 ]]; then
     echo "and to $DNS_HOSTS_FILE:"
     echo "  $NEW_ADDR"
-    echo "  $NEW_LOCAL"
   fi
   exit 0
 fi
@@ -172,10 +172,7 @@ fi
 # --- append ---
 printf '%s\n' "$NEW_DHCP" >> "$DHCP_HOSTS_FILE"
 if [[ $NO_DNS -eq 0 ]]; then
-  {
-    printf '%s\n' "$NEW_ADDR"
-    printf '%s\n' "$NEW_LOCAL"
-  } >> "$DNS_HOSTS_FILE"
+  printf '%s\n' "$NEW_ADDR" >> "$DNS_HOSTS_FILE"
 fi
 
 echo "Registered $NAME -> $MAC -> $IP. Commit dhcp-hosts.conf$([[ $NO_DNS -eq 0 ]] && echo ' + dns-hosts.conf') and sync to rpi-dns01 to take effect."
