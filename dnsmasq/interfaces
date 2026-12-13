@@ -5,7 +5,7 @@ source /etc/network/interfaces.d/*
 auto eth0
 iface eth0 inet manual
 
-# VLAN 20 - admin
+# VLAN 10 - home
 auto eth0.10
 iface eth0.10 inet static
     address 192.168.1.5
