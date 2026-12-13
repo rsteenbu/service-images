@@ -81,19 +81,19 @@ the hostname becomes a DNS record automatically.
 
 ## Deploy
 
-dnsmasq has to be restarted to pick up changes in `conf-file=` includes
-(SIGHUP only covers `dhcp-hostsfile=` / `addn-hosts=`, which we don't
-use).
+rpi-dns01 has its own clone of this repo at `~/service-images`. Deploy
+is commit → push → pull → restart. dnsmasq has to be restarted (not
+SIGHUP'd) to pick up changes in `conf-file=` includes — SIGHUP only
+covers `dhcp-hostsfile=` / `addn-hosts=`, which we don't use.
 
 ```sh
-# from this directory on n100d:
-scp dhcp-hosts.conf dns-hosts.conf dnsmasq.conf rpi-dns01:/home/rsteenbu/service-images/dnsmasq/
-ssh rpi-dns01 'cd /home/rsteenbu/service-images/dnsmasq && sudo docker-compose restart dnsmasq'
+# from this directory on n100d, after committing:
+git push origin main
+ssh rpi-dns01 'cd ~/service-images && git pull && cd dnsmasq && sudo docker-compose restart dnsmasq'
 ```
 
-Only scp the files you actually changed. Commit to this repo
-(`git add dnsmasq/... && git commit`) so the next edit starts from the
-same baseline on both hosts.
+Commit first so both hosts stay on the same baseline — any ad-hoc edit
+on rpi-dns01 would conflict with the next pull.
 
 ## Verify
 
