@@ -209,10 +209,6 @@
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 6
-              },
-              {
                 "color": "green",
                 "value": 7
               }
@@ -411,7 +407,7 @@
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"
           },
-          "expr": "max(sum by (hostname) (apt_upgrades_pending{origin=~\".*[sS]ecurity.*\"}))",
+          "expr": "max(apt_security_upgrades_installable)",
           "refId": "A",
           "instant": true
         }
@@ -618,7 +614,7 @@
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"
           },
-          "expr": "sum by (hostname) (apt_upgrades_pending{origin=~\".*[sS]ecurity.*\"})",
+          "expr": "apt_security_upgrades_installable",
           "refId": "A",
           "instant": true,
           "legendFormat": "{{hostname}}"

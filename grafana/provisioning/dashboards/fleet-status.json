@@ -270,7 +270,7 @@
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"
           },
-          "expr": "mktxp_system_uptime / 3600",
+          "expr": "(mktxp_system_uptime / 3600) or (group by (routerboard_name) (last_over_time(mktxp_system_uptime[2h])) * 0 / 0 unless on (routerboard_name) mktxp_system_uptime)",
           "refId": "A",
           "legendFormat": "__auto",
           "instant": true,
@@ -332,6 +332,28 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "DOWN",
+                        "color": "red",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -571,7 +593,7 @@
     {
       "id": 6,
       "type": "table",
-      "title": "APT upgrades pending (by host, origin)",
+      "title": "APT upgrades installable (via dist-upgrade)",
       "gridPos": {
         "x": 0,
         "y": 38,
@@ -588,8 +610,19 @@
             "type": "prometheus",
             "uid": "admcgbr6g84cgf"
           },
-          "expr": "apt_upgrades_pending",
+          "expr": "apt_upgrades_installable",
           "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "admcgbr6g84cgf"
+          },
+          "expr": "apt_security_upgrades_installable",
+          "refId": "B",
           "legendFormat": "__auto",
           "instant": true,
           "format": "table"
@@ -597,22 +630,34 @@
       ],
       "transformations": [
         {
+          "id": "joinByField",
+          "options": {
+            "byField": "hostname",
+            "mode": "outer"
+          }
+        },
+        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Time": true,
-              "job": true,
-              "__name__": true,
-              "instance": true
+              "Time 1": true,
+              "Time 2": true,
+              "job 1": true,
+              "job 2": true,
+              "__name__ 1": true,
+              "__name__ 2": true,
+              "instance 1": true,
+              "instance 2": true
             },
             "renameByName": {
-              "Value": "packages"
+              "hostname": "host",
+              "Value #A": "total",
+              "Value #B": "security"
             },
             "indexByName": {
               "hostname": 0,
-              "origin": 1,
-              "arch": 2,
-              "Value": 3
+              "Value #A": 1,
+              "Value #B": 2
             }
           }
         }
@@ -633,7 +678,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "packages"
+              "options": "security"
             },
             "properties": [
               {
@@ -661,6 +706,21 @@
                       "value": 20
                     }
                   ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "total"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text",
+                  "mode": "basic"
                 }
               }
             ]

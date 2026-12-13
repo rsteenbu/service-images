@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly run of apt_installable.sh
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+Unit=apt_installable.service
+
+[Install]
+WantedBy=timers.target

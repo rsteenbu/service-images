@@ -1,0 +1,7 @@
+[Unit]
+Description=Write apt dist-upgrade counts for node_exporter
+After=apt-daily.service apt-daily-upgrade.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/apt_installable.sh
