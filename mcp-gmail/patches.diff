@@ -33,9 +33,9 @@ diff --git a/src/tools.ts b/src/tools.ts
        return { data: a.format === "full" ? parseMessage(data) : data };
      }));
 +  tool("gmail_get_messages_batch",
-+    "Fetch multiple messages in one call. Pass messageIds (array of ids, max 25). Returns per-id results — if one id fails, its slot has an error field but the rest still return. Prefer this over calling gmail_get_message N times when triaging a listing.",
++    "Fetch multiple messages in one call. Pass messageIds (array of ids, max 100). Returns per-id results — if one id fails, its slot has an error field but the rest still return. Prefer this over calling gmail_get_message N times when triaging a listing.",
 +    { ...ids,
-+      messageIds: z.array(z.string()).min(1).max(25).describe("Message IDs to fetch (max 25)"),
++      messageIds: z.array(z.string()).min(1).max(100).describe("Message IDs to fetch (max 100)"),
 +      format: fmt,
 +      metadataHeaders: z.array(z.string()).optional(),
 +    },
