@@ -31,7 +31,12 @@ logs:
 	docker-compose logs -f
 
 restart:
-	docker-compose up -d --force-recreate
+	# `down && up -d` instead of `up -d --force-recreate` — docker-compose v1
+	# trips `KeyError: 'ContainerConfig'` on buildkit-built images when a stale
+	# container reference is in play. `down` removes it first, sidestepping the
+	# bug.
+	docker-compose down
+	docker-compose up -d
 
 bootstrap:
 	# One-shot OAuth consent container (Step 2 of the Phase 3 runbook).
