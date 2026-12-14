@@ -25,3 +25,38 @@ index 869eb59..5b2198a 100644
    const { port } = server.address() as { port: number };
    const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
    const client = await createClient(redirectUri);
+diff --git a/src/tools.ts b/src/tools.ts
+--- a/src/tools.ts
++++ b/src/tools.ts
+@@ -139,6 +139,31 @@
+       const { data } = await gmail.users.messages.get(a);
+       return { data: a.format === "full" ? parseMessage(data) : data };
+     }));
++  tool("gmail_get_messages_batch",
++    "Fetch multiple messages in one call. Pass messageIds (array of ids, max 25). Returns per-id results — if one id fails, its slot has an error field but the rest still return. Prefer this over calling gmail_get_message N times when triaging a listing.",
++    { ...ids,
++      messageIds: z.array(z.string()).min(1).max(25).describe("Message IDs to fetch (max 25)"),
++      format: fmt,
++      metadataHeaders: z.array(z.string()).optional(),
++    },
++    (a, gmail, call) => call(async () => {
++      const results = await Promise.all(
++        a.messageIds.map(async (id) => {
++          try {
++            const { data } = await gmail.users.messages.get({
++              userId: a.userId,
++              id,
++              format: a.format,
++              metadataHeaders: a.metadataHeaders,
++            });
++            return { id, data: a.format === "full" ? parseMessage(data) : data };
++          } catch (err: any) {
++            return { id, error: err?.message ?? String(err) };
++          }
++        }),
++      );
++      return { data: results };
++    }));
+   tool("gmail_send_message", "Compose and send an email with optional attachments", { ...ids, ...composeShape },
+     ({ userId, ...c }, gmail, call) => call(async () => gmail.users.messages.send({ userId, requestBody: await rawMessage(c) })));
+   tool("gmail_send_raw", "Send a pre-built RFC 822 message (base64url `raw`)",
