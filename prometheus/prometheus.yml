@@ -93,6 +93,10 @@ scrape_configs:
         labels:
           hostname: macmini
           role: ai
+      - targets: ['192.168.1.11:9100']
+        labels:
+          hostname: macstudio
+          role: ai
 
   - job_name: mikrotik-backup-freshness
     static_configs:
